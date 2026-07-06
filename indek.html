@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Picker Wheel - Upgrade Version</title>
+    <style>
+        :root {
+            --bg-color: #b4c2b3;
+            --card-bg: #ffffff;
+            --team1-color: #265415;
+            --team2-color: #f1ac19;
+            --border-color: #cccccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Helvetica Neue', Arial;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        /* ฝั่งซ้าย: แสดงผลทีม */
+        .teams-area {
+            flex: 1;
+        }
+
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #111;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .start-btn {
+            background-color: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+        }
+
+        .groups-board-link {
+            color: #999;
+            text-decoration: underline;
+            font-size: 15px;
+            cursor: not-allowed;
+        }
+
+        .teams-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .team-box {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            width: 200px;
+            min-height: 200px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .team-header {
+            padding: 10px 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .team-box.team-1 { border-color: var(--team1-color); }
+        .team-box.team-1 .team-header { background-color: var(--team1-color); }
+        
+        .team-box.team-2 { border-color: var(--team2-color); }
+        .team-box.team-2 .team-header { background-color: var(--team2-color); }
+
+        .team-members {
+            padding: 10px 15px;
+            list-style: none;
+            margin: 0;
+        }
+
+        .team-members li {
+            padding: 6px 0;
+            font-size: 14px;
+            color: #333;
+            border-bottom: 1px dashed #eee;
+        }
+        .team-members li:last-child {
+            border-bottom: none;
+        }
+
+        /* ฝั่งขวา: แผงควบคุมและ Input */
+        .control-panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            width: 650px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 25px;
+            border: 1px solid #bbbbbb;
+        }
+
+        .settings-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-side {
+            flex: 1.2;
+            border-left: 1px solid #ddd;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        select, input[type="number"], input[type="text"], textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            font-size: 13px;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .radio-group label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .inline-input {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        
+        .inline-input input {
+            width: 70px;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .modify-btn {
+            background-color: #222;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .modify-btn:hover { background-color: #444; }
+
+        /* ส่วนของรายชื่อ (Inputs) */
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .inputs-title {
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge {
+            border: 1px solid #ccc;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: normal;
+            background: #f9f9f9;
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: inherit;
+            background-color: #fcfcfc;
+        }
+
+        .import-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .import-btn:hover { background-color: #218838; }
+
+        /* Modal สำหรับแก้ไขชื่อทีม */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .modal-header { font-weight: bold; margin-bottom: 15px; font-size: 16px; }
+        .modal-body { display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto; padding-right: 5px; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
+        .modal-btn { padding: 6px 12px; border-radius: 4px; border: none; cursor: pointer; }
+        .save-btn { background: #222; color: white; }
+        .cancel-btn { background: #eee; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Team Picker Wheel</h1>
+        <p>Randomize people into groups</p>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="teams-area">
+            <div class="action-bar">
+                <button class="clear-btn" onclick="clearTeams()">Clear Groups</button>
+                <button class="start-btn" onclick="distributeTeams()">START</button>
+                <span class="groups-board-link">Groups Board</span>
+            </div>
+
+            <div class="teams-grid" id="teamsGrid">
+                </div>
+        </div>
+
+        <div class="control-panel">
+            
+            <div class="settings-side">
+                <div>
+                    <label>Grouping Method</label>
+                    <select>
+                        <option>👤 Host Grouping</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-weight: normal; font-size: 13px; margin-bottom: 2px;">Grouping Settings</label>
+                    <span style="font-size: 12px; color: #555;">Distribute equally based on:</span>
+                    <div class="radio-group">
+                        <label><input type="radio" name="distribute" checked> Default</label>
+                        <label><input type="radio" name="distribute"> Gender</label>
+                        <label><input type="radio" name="distribute"> Label</label>
+                    </div>
+                </div>
+
+                <div class="inline-input" style="margin-top: 5px;">
+                    <span>Pick quantity <span style="color:#888; font-size:12px;">ⓘ</span></span>
+                    <div>
+                        <input type="number" id="pickQuantity" value="0" style="width:50px;"> / <span id="totalCountLabel">0</span>
+                    </div>
+                </div>
+
+                <div class="inline-input">
+                    <span>Number of groups</span>
+                    <input type="number" id="numGroups" value="2" min="1" max="20" oninput="onGroupNumberChange()">
+                </div>
+                
+                <p style="font-size: 11px; color: #777; margin: -10px 0 0 0;">OR (Set either one)</p>
+
+                <div class="inline-input">
+                    <span>Max people/group</span>
+                    <input type="number" id="maxPerGroup" value="0" min="1">
+                </div>
+
+                <div class="inline-input">
+                    <span>Team Names</span>
+                    <button class="modify-btn" onclick="openModal()">Modify</button>
+                </div>
+            </div>
+
+            <div class="input-side">
+                <div class="input-header">
+                    <div class="inputs-title">
+                        INPUTS <span class="badge" id="inputsBadge">0</span>
+                    </div>
+                </div>
+
+                <label style="font-weight: normal; font-size: 12px; color:#555; margin: 0;">วางรายชื่อที่นี่ (1 บรรทัดต่อ 1 ชื่อ):</label>
+                <textarea id="bulkInput" rows="12" placeholder="ตัวอย่าง:&#10;เอิร์ธแบก&#10;DarkSlayer&#10;มาพักใจ" oninput="processList()"></textarea>
+                
+                <button class="import-btn" onclick="alert('พิมพ์หรือวางรายชื่อในกล่องด้านบนได้เลย ระบบจะบันทึกอัตโนมัติครับ!')">📋 คัดลอก & วาง ได้ทันที</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal" id="teamModal">
+        <div class="modal-content">
+            <div class="modal-header">แก้ไขชื่อทีม (Team Names)</div>
+            <div class="modal-body" id="modalInputsContainer">
+                </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="closeModal()">ยกเลิก</button>
+                <button class="modal-btn save-btn" onclick="saveTeamNames()">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // รายชื่อเริ่มต้นจากรูปภาพ
+        let members = [
+            "เอิร์ธแบก", "DarkSlayer", "2/1ดิ่ว่ะ", "มาพักใจ", 
+            "BS:56", "AS พระอาจารย์สุวรรณ", "ตีลังกาเข้าวง", 
+            "กระสุนหมดกดหมัด", "PS_baby เด็กติ๋ม", "นักเรียนชายสวยมาก", "Sphinx Syndicate"
+        ];
+
+        // เก็บชื่อทีมแบบกำหนดเอง (Custom Team Names)
+        let customTeamNames = [];
+
+        function init() {
+            // โหลดรายชื่อใส่กล่องข้อความตอนเริ่ม
+            document.getElementById('bulkInput').value = members.join('\n');
+            onGroupNumberChange(); 
+        }
+
+        // ประมวลผลรายชื่อจากกล่องข้อความเมื่อมีการ พิมพ์ หรือ วาง (Copy-Paste)
+        function processList() {
+            const rawText = document.getElementById('bulkInput').value;
+            // แยกชื่อตามบรรทัด และลบบรรทัดที่ว่างเปล่าออก
+            members = rawText.split('\n')
+                             .map(name => name.trim())
+                             .filter(name => name.length > 0);
+
+            // อัปเดตตัวเลขสถิติ
+            document.getElementById('inputsBadge').innerText = members.length;
+            document.getElementById('pickQuantity').value = members.length;
+            document.getElementById('totalCountLabel').innerText = members.length;
+
+            updateMaxPeopleCount();
+        }
+
+        // เมื่อเปลี่ยนจำนวนกลุ่ม
+        function onGroupNumberChange() {
+            const numGroups = parseInt(document.getElementById('numGroups').value) || 2;
+            
+            // ปรับขนาดอาเรย์ชื่อทีมให้พอดีกับจำนวนกลุ่ม
+            while(customTeamNames.length < numGroups) {
+                customTeamNames.push(`Team ${customTeamNames.length + 1}`);
+            }
+            
+            processList(); 
+            renderTeamBoxes();
+        }
+
+        // คำนวณจำนวนคนต่อกลุ่มโดยเฉลี่ย
+        function updateMaxPeopleCount() {
+            const numGroups = parseInt(document.getElementById('numGroups').value) || 2;
+            const maxPerGroupEl = document.getElementById('maxPerGroup');
+            if (members.length > 0) {
+                maxPerGroupEl.value = Math.ceil(members.length / numGroups);
+            } else {
+                maxPerGroupEl.value = 0;
+            }
+        }
+
+        // วาดกล่องกลุ่มทีมฝั่งซ้าย
+        function renderTeamBoxes() {
+            const numGroups = parseInt(document.getElementById('numGroups').value) || 2;
+            const grid = document.getElementById('teamsGrid');
+            grid.innerHTML = '';
+
+            for(let i = 1; i <= numGroups; i++) {
+                let teamClass = (i === 1) ? 'team-1' : (i === 2 ? 'team-2' : '');
+                let displayName = customTeamNames[i-1] || `Team ${i}`;
+                
+                const box = document.createElement('div');
+                box.className = `team-box ${teamClass}`;
+                if(!teamClass) {
+                    box.style.borderColor = i % 2 === 0 ? 'var(--team2-color)' : 'var(--team1-color)';
+                }
+                
+                const header = document.createElement('div');
+                header.className = 'team-header';
+                if(!teamClass) {
+                    header.style.backgroundColor = i % 2 === 0 ? 'var(--team2-color)' : 'var(--team1-color)';
+                }
+                header.innerText = displayName;
+                
+                const ul = document.createElement('ul');
+                ul.className = 'team-members';
+                ul.id = `team-${i}-list`;
+
+                box.appendChild(header);
+                box.appendChild(ul);
+                grid.appendChild(box);
+            }
+        }
+
+        // ล้างสมาชิกในทีมฝั่งซ้าย
+        function clearTeams() {
+            const numGroups = parseInt(document.getElementById('numGroups').value) || 2;
+            for(let i = 1; i <= numGroups; i++) {
+                const list = document.getElementById(`team-${i}-list`);
+                if(list) list.innerHTML = '';
+            }
+        }
+
+        // สุ่มแบ่งทีมเมื่อกดปุ่ม START
+        function distributeTeams() {
+            clearTeams();
+            if (members.length === 0) return alert("กรุณาใส่รายชื่อในช่อง INPUTS ก่อนครับ!");
+
+            // สลับรายชื่อแบบสุ่ม (Shuffle)
+            let shuffled = [...members];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            const numGroups = parseInt(document.getElementById('numGroups').value) || 2;
+            
+            // แจกจ่ายรายชื่อลงกลุ่ม
+            shuffled.forEach((name, index) => {
+                const teamTarget = (index % numGroups) + 1;
+                const listEl = document.getElementById(`team-${teamTarget}-list`);
+                if (listEl) {
+                    const li = document.createElement('li');
+                    li.innerText = name;
+                    listEl.appendChild(li);
+                }
+            });
+        }
+
+        /* --- ฟังก์ชันเกี่ยวกับระบบหน้าต่างเปลี่ยนชื่อทีม (Modal) --- */
+        function openModal() {
+            const numGroups = parseInt(document.getElementById('numGroups').value) || 2;
+            const container = document.getElementById('modalInputsContainer');
+            container.innerHTML = '';
+
+            for(let i = 0; i < numGroups; i++) {
+                const div = document.createElement('div');
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.gap = '10px';
+                
+                div.innerHTML = `
+                    <span style="font-size:12px; width:50px;">ทีมที่ ${i+1}:</span>
+                    <input type="text" class="modal-team-input" value="${customTeamNames[i] || 'Team ' + (i+1)}">
+                `;
+                container.appendChild(div);
+            }
+            document.getElementById('teamModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('teamModal').style.display = 'none';
+        }
+
+        function saveTeamNames() {
+            const inputs = document.getElementsByClassName('modal-team-input');
+            for(let i = 0; i < inputs.length; i++) {
+                if(inputs[i].value.trim() !== "") {
+                    customTeamNames[i] = inputs[i].value.trim();
+                }
+            }
+            closeModal();
+            renderTeamBoxes(); // วาดกล่องกลุ่มใหม่พร้อมชื่อใหม่
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
